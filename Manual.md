@@ -114,6 +114,12 @@ Therefore there is a flexibility in the mapping. The options are:
 * Map a message which has only one oneof group and some additional classes to a base class and sub-classes 
 * Map a message which has multiple oneof groups to class which contains multiple fields, each one is an interface or a base class
 
+This flexibility is achieved by introducing two more annotations which can be used either in the class level or the field level.
+
+[OneofBase](https://github.com/baraksil/proto_domain_converter/blob/main/src/main/java/com/forescout/proto/domainconverter/annotations/OneofBase.java) map between a base class or interface to a oneof group.
+
+[OneofField](https://github.com/baraksil/proto_domain_converter/blob/main/src/main/java/com/forescout/proto/domainconverter/annotations/OneofField.java) maps between an imlpementing class or sub-class to the corresponding field in a oneof group.
+
 Here are some examples for each one of these cases.
 
 **Regular Fields**
@@ -147,5 +153,44 @@ message IntOrStringProto{
         int32 int_val = 1;
         string str_val = 2;
     }
+}
+```
+**Protobuf message with one 'oneof' and java interface**
+
+**Domain**
+```java
+@OneofBase(oneofName = "value", oneOfFields = {
+        @OneofField(protoField = "string_val", domainClass = OneofStringImplDomain.class, domainField = "stringVal"),
+        @OneofField(protoField = "two_ints_val", domainClass = TwoIntsDomain.class)
+})
+@ProtoClass(protoClass = OneofBaseClassProto.class)
+public interface OneofBaseClassDomain {
+}
+
+public class OneofStringImplDomain implements OneofBaseClassDomain {
+    String stringVal;
+}
+
+@ProtoClass(protoClass = TwoIntsProto.class)
+public class TwoIntsDomain implements OneofBaseClassDomain {
+    @ProtoField
+    private int intVal1;
+
+    @ProtoField
+    private int intVal2;
+}
+```
+**Protobuf**
+```proto
+message OneofBaseClassProto {
+    oneof value {
+        string string_val = 1;
+        TwoIntsProto two_ints_val = 2;
+    }
+}
+
+message TwoIntsProto {
+    int32 int_val1 = 1;
+    int32 int_val2 = 2;
 }
 ```
