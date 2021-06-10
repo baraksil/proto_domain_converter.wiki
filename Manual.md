@@ -51,6 +51,7 @@ _TypeConverter_ handles the conversion logic.
 _@ProtoConverter_ applies _TypeConverter_ to selected fields.
 
 Example:
+
 **Converter**
 ```java
 public class IntStrConverter implements TypeConverter<String, Integer> {
@@ -88,6 +89,7 @@ message IntProto {
 
 If the protobuf type is list or map while the domain type isn't then it is required to explicitly specify it in the _@ProtoConverter_ annotation.
 Example:
+
 **Domain**
 ```java
 @ProtoClass(protoClass = IntListProto.class)
