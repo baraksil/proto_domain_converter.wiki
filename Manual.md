@@ -104,3 +104,48 @@ message IntListProto {
     repeated int32 int_list = 1;
 }
 ```
+
+### Polymorphism and "oneof"
+Java as an object oriented language embraces polymorphism, either by using interfaces or class inheritance.
+Protobuf, as api targeted language, doesn't use inheritance. Instead there is the concept of "oneof" - a group of fields in which only one can have a value. A protobuf message can have multiple 'oneof' field groups.
+Therefore there is a flexibility in the mapping. The options are:
+* Treat oneof fields as regular fields. The domain class is responsible in its own logic to make sure that only one of the fields has value.
+* Map a message which has only one oneof group to an interface and a set of implementing classes
+* Map a message which has only one oneof group and some additional classes to a base class and sub-classes 
+* Map a message which has multiple oneof groups to class which contains multiple fields, each one is an interface or a base class
+
+Here are some examples for each one of these cases.
+
+**Regular Fields**
+
+**Domain**
+```java
+@ProtoClass(protoClass = IntOrStringProto.class)
+public class IntOrStringDomain {
+
+    @ProtoField
+    private int intVal;
+
+    @ProtoField
+    private String strVal;
+
+    public void setIntVal(int intVal) {
+        this.intVal = intVal;
+        this.strVal= null;
+    }
+
+    public void setStrVal(String strVal) {
+        this.strVal = strVal;
+        this.intVal = 0;
+    }
+}
+```
+**Proto**
+```proto
+message IntOrStringProto{
+    oneof value {
+        int32 int_val = 1;
+        string str_val = 2;
+    }
+}
+```
