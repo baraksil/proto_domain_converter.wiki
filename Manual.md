@@ -262,3 +262,6 @@ message MultipleOneofsProto {
     }
 }
 ```
+
+## Custom conversion for a complete class
+Sometime there might not be a one-to-one mapping between the a domain field to protobuf field. In this case there is a need to apply a custom conversion logic in the class level. It can be done by giving the interface [_Mapper_](https://github.com/baraksil/proto_domain_converter/blob/main/src/main/java/com/forescout/proto/domainconverter/custom/Mapper.java) as a parameter to the annotation _@ProtoClass_
