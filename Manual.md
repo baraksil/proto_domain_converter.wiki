@@ -155,7 +155,7 @@ message IntOrStringProto{
     }
 }
 ```
-**Protobuf message with one 'oneof' and java interface**
+**Protobuf message with one 'oneof' to java interface**
 
 **Domain**
 ```java
@@ -192,5 +192,73 @@ message OneofBaseClassProto {
 message TwoIntsProto {
     int32 int_val1 = 1;
     int32 int_val2 = 2;
+}
+```
+
+**Protobuf message with one 'oneof' and additional fields to base class**
+
+**Domain**
+```java
+@ProtoClass(protoClass = OneofBaseClassWithFieldsProto.class)
+@OneofBase(oneofName = "value", oneOfFields = {
+        @OneofField(protoField = "long_val", domainClass = LongImplDomain.class, domainField = "longVal"),
+        @OneofField(protoField = "double_val", domainClass = DoubleImplDomain.class, domainField = "doubleVal")
+})
+public class BaseClassDomain {
+
+    @ProtoField
+    private String stringVal;
+}
+
+public class DoubleImplDomain extends OneofBaseClassWithFieldsDomain{
+    private double doubleVal;
+}
+
+public class LongImplDomain extends OneofBaseClassWithFieldsDomain {
+    private long longVal;
+}
+```
+**Protobuf**
+```proto
+message OneofBaseClassWithFieldsProto {
+    string string_val = 1;
+
+    oneof value {
+        int64 long_val = 2;
+        double double_val = 3;
+    }
+}
+```
+
+**Message with multiple oneof groups**
+
+**Domain**
+```java
+@ProtoClass(protoClass = MultipleOneofsProto.class)
+public class MultipleOneofsDomain {
+    @OneofBase(oneOfFields = {
+            @OneofField(protoField = "int_val", domainClass = OneofIntImplDomain.class, domainField = "intVal"),
+            @OneofField(protoField = "some_val1", domainClass = SomeImpl1Domain.class)
+    })
+    private OneofBaseClassDomain1 value1;
+
+    @OneofBase(oneOfFields = {
+            @OneofField(protoField = "str_val", domainClass = OneofStringImplDomain.class, domainField = "strVal"),
+            @OneofField(protoField = "some_val2", domainClass = SomeImpl2Domain.class)
+    })
+    private OneofBaseFieldDomain2 value2;
+}
+```
+```proto
+message MultipleOneofsProto {
+    oneof value1 {
+        int32 int_val = 1;
+        SomeMessage1Proto some_val1 = 2;
+    }
+
+    oneof value2 {
+        int32 oneof2_int_val = 3;
+        SomeMessage2Proto some_val2 = 4;
+    }
 }
 ```
