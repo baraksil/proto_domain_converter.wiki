@@ -8,11 +8,12 @@ This class has "toProto" and "toDomain" methods for each annotated class. In you
 ### Basic
 The most important annotations are [_@ProtoClass_](https://github.com/baraksil/proto_domain_converter/blob/main/src/main/java/com/forescout/proto/domainconverter/annotations/ProtoClass.java) and [_@ProtoField_](https://github.com/baraksil/proto_domain_converter/blob/main/src/main/java/com/forescout/proto/domainconverter/annotations/ProtoField.java)
 
-_@ProtoClass_ maps between the domain class and the protobuf generated class. _@ProtoField_ maps between the domain field and a corresponding protobuf field within this classes. It is assumed that the domain class has standard getter and setter for this field.
+_@ProtoClass_ maps between the domain class and the protobuf generated class. 
+_@ProtoField_ maps between the domain field and a corresponding protobuf field within the mapped class. It is assumed that the domain class has standard getter and setter for this field.
 
 Example:
 
-**java**
+**Domain**
 ```java
 @ProtoClass(protoClass = StringProto.class)
 public class StringDomain {
@@ -20,7 +21,7 @@ public class StringDomain {
     private String stringValue;
 }
 ```
-**protobuf**
+**Protobuf**
 ```proto
 message StringProto {
     string string_value = 6;
@@ -29,7 +30,7 @@ message StringProto {
 ### Different Field Names
 If the field names don't match it is possible to specify a name.
 
-**java**
+**Domain**
 ```java
 @ProtoClass(protoClass = StringProto.class)
 public class StringDomain {
@@ -37,7 +38,7 @@ public class StringDomain {
     private String stringValue;
 }
 ```
-**protobuf**
+**Protobuf**
 ```proto
 message StringProto {
     string some_value = 1;
@@ -45,4 +46,42 @@ message StringProto {
 ```
 ### Field Value Manipulation
 Sometime it is desired to apply some manipulation on the field value before assigning the value.
-It is possible to do by implementing the interface [_TypeConverter_](https://github.com/baraksil/proto_domain_converter/blob/main/src/main/java/com/forescout/proto/domainconverter/custom/TypeConverter.java) and the annotation [_@ProtoConverter_](https://github.com/baraksil/proto_domain_converter/blob/main/src/main/java/com/forescout/proto/domainconverter/annotations/ProtoConverter.java)
+It is possible to do by implementing the interface [_TypeConverter_](https://github.com/baraksil/proto_domain_converter/blob/main/src/main/java/com/forescout/proto/domainconverter/custom/TypeConverter.java) and using the annotation [_@ProtoConverter_](https://github.com/baraksil/proto_domain_converter/blob/main/src/main/java/com/forescout/proto/domainconverter/annotations/ProtoConverter.java).
+_TypeConverter_ handles the conversion logic.
+_@ProtoConverter_ applies _TypeConverter_ to selected fields.
+
+Example:
+**Converter**
+```java
+public class IntStrConverter implements TypeConverter<String, Integer> {
+    @Override
+    public String toDomainValue(Integer protoValue) {
+        return protoValue.toString();
+    }
+
+    @Override
+    public boolean shouldAssignToProto(String domainValue) {
+        return domainValue != null;
+    }
+
+    @Override
+    public Integer toProtobufValue(String domainValue) {
+        return Integer.parseInt(domainValue);
+    }
+}
+```
+**Domain**
+```java
+@ProtoClass(protoClass = IntProto.class)
+public class StringDomain {
+    @ProtoField(protoName = "int_val")
+    @ProtoConverter(converter = IntStrConverter.class)
+    private String strVal;
+}
+```
+**Protobuf**
+```proto
+message IntProto {
+    int32 int_val = 1;
+}
+```
