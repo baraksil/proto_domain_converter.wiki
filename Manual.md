@@ -85,3 +85,20 @@ message IntProto {
     int32 int_val = 1;
 }
 ```
+
+If the protobuf type is list or map while the domain type isn't then it is required to explicitly specify it in the _@ProtoConverter_ annotation.
+Example:
+**Domain**
+```java
+@ProtoClass(protoClass = IntListProto.class)
+public class CommaSeparatedStringDomain {
+    @ProtoField(protoName = "int_list")
+    @ProtoConverter(converter = IntListToCommaSeparatedStringConverter.class, protoType = ProtoType.LIST)
+    private String commaSeparatedInt;
+}
+```
+```proto
+message IntListProto {
+    repeated int32 int_list = 1;
+}
+```
