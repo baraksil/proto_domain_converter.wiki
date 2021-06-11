@@ -264,4 +264,55 @@ message MultipleOneofsProto {
 ```
 
 ## Custom conversion for a complete class
-Sometime there might not be a one-to-one mapping between the a domain field to protobuf field. In this case there is a need to apply a custom conversion logic in the class level. It can be done by giving the interface [_Mapper_](https://github.com/baraksil/proto_domain_converter/blob/main/src/main/java/com/forescout/proto/domainconverter/custom/Mapper.java) as a parameter to the annotation _@ProtoClass_
+Sometime there might not be a one-to-one mapping between the a domain field to protobuf field. In this case there is a need to apply a custom conversion logic in the class level. It can be done by giving the interface [_Mapper_](https://github.com/baraksil/proto_domain_converter/blob/main/src/main/java/com/forescout/proto/domainconverter/custom/Mapper.java) as a parameter to the annotation _@ProtoClass_.
+
+Example:
+
+**Domain**
+```java
+@ProtoClass(protoClass = TransportProto.class, mapper = TransportMapper.class)
+public class TransportDomain {
+    private boolean isTcp;
+    private boolean isUdp;
+
+    public void setUdp(boolean udp) {
+        isUdp = udp;
+        isTcp = !udp;
+    }
+
+    public void setTcp(boolean tcp) {
+        isTcp = tcp;
+        isUdp = !tcp;
+    }
+}
+
+public class TransportMapper implements Mapper<TransportDomain, TransportProto> {
+    @Override
+    public TransportDomaintoDomain(TransportProto protoValue) {
+        TransportDomain domain = new TransportDomain();
+        domain.setTcp(protoValue.getProtocol().equals(TransportProto.Protocol.TCP));
+        domain.setUdp(protoValue.getProtocol().equals(TransportProto.Protocol.UDP));
+
+        return domain;
+    }
+
+    @Override
+    public TransportProto toProto(TransportDomain domainValue) {
+
+        return TransportProto.newBuilder()
+                .setProtocol(domainValue.isTcp() ? TransportProto.Protocol.TCP : TransportProto.Protocol.UDP)
+                .build();
+    }
+}
+```
+**Protobuf**
+```proto
+message TransportProto{
+    enum Protocol {
+        TCP = 0;
+        UDP = 1;
+    }
+
+    Protocol protocol = 1;
+}
+```
